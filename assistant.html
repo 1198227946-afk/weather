@@ -1,0 +1,396 @@
+/* Page: assistant.html, Author: Jingheng Yu, EDS457 Final Project */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Junior Weather Detectives — Assistant</title>
+  <style>
+    /* ===== 基础与全局 ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: #ffffff;
+      color: #263238;
+      font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    /* ===== 顶部导航栏 ===== */
+    .navbar {
+      background-color: #4FC3F7;
+      padding: 14px 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .navbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+    }
+    .navbar a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+    .navbar a:hover { background-color: rgba(255, 255, 255, 0.25); }
+
+    /* ===== 主内容 ===== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 28px;
+      color: #FF8F00;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .intro { margin-bottom: 22px; }
+
+    /* ===== 助手区 ===== */
+    .assistant-box {
+      background-color: #F5F5F5;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    /* 输入区 */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .input-row input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 14px 16px;
+      font-size: 17px;
+      border: 2px solid #B0BEC5;
+      border-radius: 12px;
+      height: 52px;
+    }
+    .input-row input[type="text"]:focus {
+      outline: none;
+      border-color: #4FC3F7;
+    }
+    .hint-btn {
+      height: 52px;
+      padding: 0 24px;
+      background-color: #4FC3F7;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    .hint-btn:hover { background-color: #29B6F6; }
+    .hint-btn:active { transform: scale(0.98); }
+
+    /* 语音气泡 */
+    .speech-bubble-wrap {
+      position: relative;
+    }
+    .speech-bubble {
+      background-color: #E0F2F1;
+      border: 2px solid #B2DFDB;
+      border-radius: 18px;
+      padding: 18px 22px;
+      min-height: 80px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      font-size: 17px;
+      line-height: 1.6;
+      transition: background-color 0.3s;
+    }
+    .speech-bubble.empty {
+      background-color: #FAFAFA;
+      border-color: #E0E0E0;
+      color: #90A4AE;
+      font-style: italic;
+    }
+    /* 气泡小尾巴（左下三角） */
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: 30px;
+      top: -10px;
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 12px solid #E0F2F1;
+    }
+    .speech-bubble.empty::before {
+      border-bottom-color: #FAFAFA;
+    }
+
+    /* 侦探头像（视觉点缀） */
+    .detective-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: #FFEE58;
+      border: 3px solid #FF8F00;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+      margin-bottom: 10px;
+    }
+
+    /* 提示快捷词 */
+    .quick-tips {
+      margin-top: 18px;
+      font-size: 15px;
+      color: #546E7A;
+    }
+    .quick-tips .tip-label { font-weight: bold; margin-bottom: 6px; display: block; }
+    .quick-tips .tip-btn {
+      display: inline-block;
+      background-color: #E1F5FE;
+      color: #0277BD;
+      border: 1px solid #B3E5FC;
+      border-radius: 20px;
+      padding: 6px 14px;
+      margin: 3px 4px 3px 0;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .quick-tips .tip-btn:hover { background-color: #B3E5FC; }
+
+    /* 角度徽章 */
+    .angle-badge {
+      background-color: #FFF8E1;
+      border-left: 5px solid #FF8F00;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      font-size: 16px;
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 600px) {
+      h1 { font-size: 24px; }
+      .hint-btn { width: 100%; }
+      .input-row input[type="text"] { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== 顶部导航栏 ========== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html">Home</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="thermo.html">Thermometer</a>
+      <a href="shadow.html">Shadow</a>
+      <a href="datalog.html">Data</a>
+      <a href="assistant.html">Assistant</a>
+    </div>
+  </nav>
+
+  <!-- ========== 主内容 ========== -->
+  <main class="container">
+    <h1>Detective Assistant 🕵️</h1>
+    <p class="intro">
+      Stuck on your investigation? Type what you're confused about below, and the Detective Assistant
+      will give you a helpful hint to get you thinking! Remember: the assistant won't give you the
+      answer — it will help you find it yourself.
+    </p>
+
+    <!-- 当前角度 -->
+    <div class="angle-badge" id="angleBadge">Loading your investigation angle...</div>
+
+    <div class="assistant-box">
+      <!-- 侦探头像 -->
+      <div class="detective-avatar">🕵️</div>
+
+      <!-- 输入区 -->
+      <div class="input-row">
+        <input type="text" id="userInput" placeholder="e.g., I don't know why it's hotter..." autocomplete="off">
+        <button class="hint-btn" id="hintBtn">💡 Get a Hint</button>
+      </div>
+
+      <!-- 语音气泡 -->
+      <div class="speech-bubble-wrap">
+        <div class="speech-bubble empty" id="bubble">Your hint will appear here...</div>
+      </div>
+
+      <!-- 快捷词 -->
+      <div class="quick-tips">
+        <span class="tip-label">Quick questions to try:</span>
+        <span class="tip-btn" data-q="why is it so hot">why is it so hot?</span>
+        <span class="tip-btn" data-q="tell me about shadow and sun">shadow &amp; sun?</span>
+        <span class="tip-btn" data-q="what does my data mean">what does my data mean?</span>
+        <span class="tip-btn" data-q="how do I measure temperature">how do I measure?</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ============================================================
+    //  1) DOM 锚点
+    // ============================================================
+    var input = document.getElementById('userInput');
+    var btn   = document.getElementById('hintBtn');
+    var bubble = document.getElementById('bubble');
+    var badge = document.getElementById('angleBadge');
+
+    // ============================================================
+    //  2) 根据调查角度，返回 hot 关键词对应的提示
+    // ============================================================
+    function hintForHot(angle) {
+      if (angle === 'A') {
+        return 'Great question! Think about the sunny side vs. the shady side. Is the sun shining DIRECTLY onto one side? Direct sunlight means more heat! Check the Shadow lab to see how the sun\'s position changes throughout the day.';
+      }
+      if (angle === 'B') {
+        return 'Good thinking! The afternoon sun is lower in the sky but has been heating the building all day. Also, the sun might shine directly through windows in the afternoon. What did you notice in the Shadow lab?';
+      }
+      if (angle === 'C') {
+        return 'Interesting! The playground has no roof, so it gets full sun. The classroom has walls and a roof. But in the afternoon, the classroom might trap heat. Compare your data!';
+      }
+      // D 或默认
+      return 'Think about your location. Is the sun shining directly on it? Or is it in the shade? The more direct sunlight, the hotter it gets!';
+    }
+
+    // ============================================================
+    //  3) 默认兜底提示（无关键词匹配时使用，按角度个性化）
+    // ============================================================
+    function hintFallback(angle) {
+      if (angle === 'A') {
+        return 'Describe what you observed on the sunny side vs. the shady side. What was different? Now use the Shadow lab to help explain WHY it was different.';
+      }
+      if (angle === 'B') {
+        return 'Think about how the sun\'s position changes from morning to afternoon. The Shadow lab can show you! How might that change the temperature?';
+      }
+      if (angle === 'C') {
+        return 'Compare your two places. One has a roof, one doesn\'t. One has trees, one might not. How does that affect temperature?';
+      }
+      return 'Tell me more about what you observed. What do you wonder? A good scientist always asks "Why?" and then looks for evidence!';
+    }
+
+    // ============================================================
+    //  4) 核心匹配逻辑 —— 按顺序检查关键词，首个匹配即返回
+    // ============================================================
+    function getHint(rawInput, angle) {
+      var text = rawInput.toLowerCase();
+
+      // hot / warm / heat
+      if (text.indexOf('hot') !== -1 || text.indexOf('warm') !== -1 || text.indexOf('heat') !== -1) {
+        return hintForHot(angle);
+      }
+
+      // shadow / sun / light
+      if (text.indexOf('shadow') !== -1 || text.indexOf('sun') !== -1 || text.indexOf('light') !== -1) {
+        return 'The Shadow lab is perfect for this! Remember: when the sun is HIGH (midday), shadows are SHORT and light is concentrated in a small area — that means more heat! When the sun is LOW (morning/afternoon), shadows are LONG and light is spread out — less heat per area. How does this explain your data?';
+      }
+
+      // data / number / chart / graph
+      if (text.indexOf('data') !== -1 || text.indexOf('number') !== -1 || text.indexOf('chart') !== -1 || text.indexOf('graph') !== -1) {
+        return 'Look at your data in the Data Log. What is the HIGHEST temperature you recorded? What is the LOWEST? Is there a pattern? Does the pattern match what you learned in the Shadow lab?';
+      }
+
+      // measure / thermometer / temperature
+      if (text.indexOf('measure') !== -1 || text.indexOf('thermometer') !== -1 || text.indexOf('temperature') !== -1) {
+        return 'Make sure you practice reading the thermometer in the Thermometer lab first! Then take your real thermometer outside. Hold it in the shade (not in direct sun) for 2 minutes before reading. Record your number in the Data Log.';
+      }
+
+      // predict / guess
+      if (text.indexOf('predict') !== -1 || text.indexOf('guess') !== -1) {
+        return 'A good prediction uses what you already know. What did you notice during your observation? Use the Shadow lab to understand how the sun\'s position might affect temperature. Now make your best guess!';
+      }
+
+      // plan / how
+      if (text.indexOf('plan') !== -1 || text.indexOf('how') !== -1) {
+        return 'Think about: WHERE will you measure? WHEN will you measure? HOW MANY times? You need at least 2 measurements to compare. Write your plan in the Tasks page!';
+      }
+
+      // 兜底
+      return hintFallback(angle);
+    }
+
+    // ============================================================
+    //  5) 更新语音气泡显示
+    // ============================================================
+    function showHint(text) {
+      bubble.textContent = '🕵️ ' + text;
+      bubble.classList.remove('empty');
+    }
+
+    // ============================================================
+    //  6) 读取当前调查角度（localStorage）
+    // ============================================================
+    function getCurrentAngle() {
+      return localStorage.getItem('investigationAngle') || null;
+    }
+
+    // ============================================================
+    //  7) 初始化：显示当前角度
+    // ============================================================
+    function init() {
+      var angle = localStorage.getItem('investigationAngle');
+      if (!angle) {
+        badge.textContent = '⚠️ You haven\'t chosen an investigation angle yet! Go to the Home page first.';
+      } else {
+        var map = {
+          A: 'Sunny side vs. Shady side',
+          B: 'Morning vs. Afternoon',
+          C: 'Classroom vs. Playground',
+          D: localStorage.getItem('customAngleText') || 'Custom angle'
+        };
+        badge.textContent = '🔍 You are investigating: ' + (map[angle] || 'Unknown angle');
+      }
+    }
+
+    // ============================================================
+    //  8) 绑定 Get a Hint 按钮 + Enter 键
+    // ============================================================
+    function handleHint() {
+      var userText = input.value.trim();
+      if (!userText) {
+        showHint('Please type something first! Ask me about the sun, shadows, data, or whatever is confusing you.');
+        return;
+      }
+      var hint = getHint(userText, getCurrentAngle());
+      showHint(hint);
+    }
+
+    btn.addEventListener('click', handleHint);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') handleHint();
+    });
+
+    // ============================================================
+    //  9) 快捷词按钮（点击自动填入并提交）
+    // ============================================================
+    document.querySelectorAll('.tip-btn').forEach(function (tip) {
+      tip.addEventListener('click', function () {
+        input.value = tip.getAttribute('data-q');
+        handleHint();
+        input.focus();
+      });
+    });
+
+    // ============================================================
+    //  启动
+    // ============================================================
+    init();
+  </script>
+
+</body>
+</html>

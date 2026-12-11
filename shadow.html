@@ -1,0 +1,382 @@
+/* Page: shadow.html, Author: Jingheng Yu, EDS457 Final Project */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Junior Weather Detectives — Sun & Shadow</title>
+  <style>
+    /* ===== 基础与全局 ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: #ffffff;
+      color: #263238;
+      font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    /* ===== 顶部导航栏 ===== */
+    .navbar {
+      background-color: #4FC3F7;
+      padding: 14px 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .navbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+    }
+    .navbar a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+    }
+    .navbar a:hover { background-color: rgba(255, 255, 255, 0.25); }
+
+    /* ===== 主内容 ===== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 28px;
+      color: #FF8F00;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .intro { margin-bottom: 20px; }
+
+    /* ===== 户外场景容器 ===== */
+    .scene {
+      width: 100%;
+      height: 300px;
+      background-color: #E1F5FE;
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 3px solid #B3E5FC;
+      margin-bottom: 14px;
+    }
+
+    /* 地面（场景底部 18% 区域） */
+    .ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 18%;
+      background: linear-gradient(to bottom, #AED581 0%, #7CB342 100%);
+    }
+
+    /* ☀️ 太阳 */
+    .sun {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background-color: #FFEE58;
+      box-shadow: 0 0 30px #FFD54F, 0 0 60px #FFD54F;
+      position: absolute;
+      transform: translate(-50%, 50%);
+      left: 10%;
+      bottom: 30%;
+      transition: left 0.4s ease, bottom 0.4s ease;
+      z-index: 3;
+    }
+
+    /* 🪵 旗杆（棕色矩形） */
+    .pole {
+      width: 8px;
+      height: 120px;
+      background-color: #795548;
+      position: absolute;
+      left: 50%;
+      bottom: 18%; /* 坐在地面顶端 */
+      transform: translateX(-50%);
+      border-radius: 3px 3px 0 0;
+      z-index: 2;
+    }
+
+    /* 🏴 旗杆上的小三角旗（视觉点缀） */
+    .pole-flag {
+      position: absolute;
+      left: calc(50% + 4px);
+      bottom: calc(18% + 110px);
+      width: 0;
+      height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-left: 16px solid #E53935;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+
+    /* 🕳️ 影子（黑色半透明椭圆） */
+    .shadow {
+      height: 12px;
+      background-color: rgba(0, 0, 0, 0.4);
+      border-radius: 50%;
+      position: absolute;
+      bottom: 17.5%; /* 紧贴地面 */
+      left: 50%;
+      width: 180px; /* 由 JS 控制 */
+      transform: translateX(0); /* JS 控制方向 */
+      transition: width 0.4s ease, left 0.4s ease, transform 0.4s ease;
+      z-index: 1;
+    }
+
+    /* ===== 时间滑块区 ===== */
+    .slider-area {
+      background-color: #F5F5F5;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .time-label {
+      font-size: 22px;
+      font-weight: bold;
+      color: #FF8F00;
+      margin-bottom: 10px;
+    }
+    input[type="range"]#timeSlider {
+      width: 100%;
+      height: 12px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: linear-gradient(to right, #81D4FA, #FFEE58, #FF8A65);
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]#timeSlider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      background: #FF8F00;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      cursor: pointer;
+    }
+    input[type="range"]#timeSlider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      background: #FF8F00;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* ===== 解释文字区 ===== */
+    .explanation-box {
+      background-color: #FFFDE7;
+      border-left: 5px solid #FFEE58;
+      padding: 16px 18px;
+      border-radius: 10px;
+      font-size: 17px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .explanation-box .clock {
+      font-size: 18px;
+      font-weight: bold;
+      color: #FF8F00;
+      margin-bottom: 6px;
+    }
+
+    /* ===== 小提示 ===== */
+    .tip {
+      font-size: 16px;
+      color: #546E7A;
+      font-style: italic;
+      padding: 10px 14px;
+      background-color: #E3F2FD;
+      border-radius: 8px;
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 600px) {
+      .scene { height: 240px; }
+      h1 { font-size: 24px; }
+      .time-label { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== 顶部导航栏 ========== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html">Home</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="thermo.html">Thermometer</a>
+      <a href="shadow.html">Shadow</a>
+      <a href="datalog.html">Data</a>
+      <a href="assistant.html">Assistant</a>
+    </div>
+  </nav>
+
+  <!-- ========== 主内容 ========== -->
+  <main class="container">
+    <h1>Sun & Shadow Explorer</h1>
+    <p class="intro">
+      Why does the classroom get hotter in the afternoon? It has to do with the sun's position in the sky!
+      Use the slider below to see how the sun moves from morning to afternoon, and how shadows change.
+      Remember: when the sun is <strong>HIGH</strong>, shadows are <strong>SHORT</strong> and light is
+      concentrated (hotter!). When the sun is <strong>LOW</strong>, shadows are <strong>LONG</strong> and
+      light is spread out (cooler!).
+    </p>
+
+    <!-- 户外场景 -->
+    <div class="scene" id="scene">
+      <div class="sun" id="sun"></div>
+      <div class="pole"></div>
+      <div class="pole-flag"></div>
+      <div class="shadow" id="shadow"></div>
+      <div class="ground"></div>
+    </div>
+
+    <!-- 时间滑块 -->
+    <div class="slider-area">
+      <div class="time-label">🕐 Time of Day: <span id="timeLabel">12:00</span></div>
+      <input type="range" id="timeSlider" min="8" max="16" step="0.5" value="12">
+    </div>
+
+    <!-- 解释文字 -->
+    <div class="explanation-box">
+      <div class="clock" id="periodTitle">Midday ☀️</div>
+      <div id="explanation">Loading...</div>
+    </div>
+
+    <!-- 小提示 -->
+    <div class="tip">
+      💡 Detective Tip: Notice how the shadow always points the OPPOSITE direction from the sun!
+    </div>
+  </main>
+
+  <script>
+    // ============================================================
+    //  DOM 锚点
+    // ============================================================
+    var slider     = document.getElementById('timeSlider');
+    var timeLabel  = document.getElementById('timeLabel');
+    var sun        = document.getElementById('sun');
+    var shadow     = document.getElementById('shadow');
+    var periodTitle = document.getElementById('periodTitle');
+    var explanation = document.getElementById('explanation');
+
+    // ============================================================
+    //  1) 时间格式转换：12.5 → "12:30"，8 → "8:00"
+    // ============================================================
+    function formatTime(t) {
+      var h = Math.floor(t);
+      var m = (t - h) * 60;
+      if (m === 0) return h + ':00';
+      return h + ':' + (m < 10 ? '0' + m : m);
+    }
+
+    // ============================================================
+    //  2) 太阳位置
+    //     left  = (time - 8) / 8 * 80 + 10     → 8点 10%, 12点 50%, 16点 90%
+    //     bottom = 30 + 60 * sin((time-8)/8 * π) → 8点 30%, 12点 90%, 16点 30%
+    // ============================================================
+    function calcSunPosition(time) {
+      var left = (time - 8) / 8 * 80 + 10;
+      var bottom = 30 + 60 * Math.sin((time - 8) / 8 * Math.PI);
+      return { left: left, bottom: bottom };
+    }
+
+    // ============================================================
+    //  3) 影子计算
+    //     width = 180 - 140 * sin((time-8)/8 * π) → 8点 180px, 12点 40px, 16点 180px
+    //     方向：12点前太阳在东(左) → 影子朝西(右) → 以旗杆为中心，起点在中心
+    //           12点后太阳在西(右) → 影子朝东(左)
+    // ============================================================
+    function calcShadow(time) {
+      var width = 180 - 140 * Math.sin((time - 8) / 8 * Math.PI);
+      var direction = (time < 12) ? 'right' : 'left';
+      return { width: width, direction: direction };
+    }
+
+    // ============================================================
+    //  4) 解释文字（按时间段划分）
+    // ============================================================
+    function getExplanation(time) {
+      if (time < 9.5) {
+        return {
+          title: 'Morning 🌅',
+          text: 'The sun is LOW in the sky. Shadows are LONG. Sunlight is spread out, so it feels cooler.'
+        };
+      } else if (time < 11.5) {
+        return {
+          title: 'Late Morning ☀️',
+          text: 'The sun is getting HIGHER. Shadows are getting SHORTER. It starts to feel warmer.'
+        };
+      } else if (time <= 13.5) {
+        return {
+          title: 'Midday ☀️🔥',
+          text: 'The sun is at its HIGHEST point. Shadows are SHORTEST. Sunlight is most concentrated — this is when it feels hottest!'
+        };
+      } else {
+        return {
+          title: 'Afternoon 🕐',
+          text: 'The sun is getting LOWER again. Shadows get LONGER. But the classroom may still feel hot from all the heat built up during the day!'
+        };
+      }
+    }
+
+    // ============================================================
+    //  5) 渲染：根据时间更新太阳 / 影子 / 文字
+    // ============================================================
+    function render(time) {
+      // 时间标签
+      timeLabel.textContent = formatTime(time);
+
+      // 太阳位置
+      var sp = calcSunPosition(time);
+      sun.style.left = sp.left + '%';
+      sun.style.bottom = sp.bottom + '%';
+
+      // 影子 —— 方向严格与太阳相反
+      var sd = calcShadow(time);
+      shadow.style.width = sd.width + 'px';
+      if (sd.direction === 'right') {
+        // 太阳在东侧（左）→ 影子朝西（右）：从旗杆中心向右延伸
+        shadow.style.left = '50%';
+        shadow.style.transform = 'translate(0, 0)';
+      } else {
+        // 太阳在西侧（右）→ 影子朝东（左）：从旗杆中心向左延伸
+        shadow.style.left = '50%';
+        shadow.style.transform = 'translate(-' + sd.width + 'px, 0)';
+      }
+
+      // 解释文字
+      var exp = getExplanation(time);
+      periodTitle.textContent = exp.title;
+      explanation.textContent = exp.text;
+    }
+
+    // ============================================================
+    //  6) 滑块拖动 → 实时渲染
+    // ============================================================
+    slider.addEventListener('input', function () {
+      render(Number(slider.value));
+    });
+
+    // ============================================================
+    //  7) 初始化
+    // ============================================================
+    render(Number(slider.value));
+  </script>
+
+</body>
+</html>
